@@ -1,4 +1,4 @@
-// About: rotating "R is…" line and the enquiry form.
+// About: rotating "Ramki is…" line and the enquiry form.
 (() => {
   const { lines } = JSON.parse(document.getElementById('about-data').textContent);
   const rot = document.querySelector('.rot');

@@ -20,7 +20,7 @@ Open **`/admin/`** on the live site (it's unlisted and hidden from Google), e.g.
    Paste it into the Studio and tick "remember on this device" if it's your own computer.
 2. Choose photos. Your browser resizes them, bakes in the `#colorsoframki` watermark, drops all camera/GPS data
    and writes your copyright into the JPEGs. **Originals never leave your device.**
-3. Fill in title, theme and alt text (required), plus an optional story line and date.
+3. Optionally fill in a title, theme, alt text, story line and date. All of them can be left empty, so a group of photos can go up as just pictures. (Alt text helps search and screen readers; empty alt falls back to "Photograph by Ramki".)
 4. Reorder, edit or delete photos and facts in "On the site", then press **publish changes**.
    That makes one commit; the site rebuilds in a few minutes.
 
@@ -65,7 +65,7 @@ npm run preview      # http://localhost:4173 (drafts included)
 
 ## The build checks
 
-`npm run build` stops if a photo is missing alt text, title or theme, if a fact has no source,
+`npm run build` stops if a photo has no file or an unknown theme, if a fact has no source,
 if a published image is bigger than the size cap, or if an image still carries GPS data.
 
 ## Contact form
@@ -94,3 +94,10 @@ Published files are capped in size, watermarked (viewer size) and stripped of lo
 canvas and in the viewer are drawn on `<canvas>`, and right-click, drag and iOS long-press saving are blocked.
 That only stops casual saving: screenshots and developer tools still work, which is why the size cap and the
 watermark matter most.
+
+## Page transition
+
+Moving between pages (and between canvas and index view) plays a short Prussian-blue ink bloom
+from the click point, drawn with three.js. The source is `client/transition.js`; the build bundles
+and minifies it into `assets/transition.js` with esbuild. Visitors who turn on "reduce motion" get
+plain page loads, and browsers without WebGL get a simple CSS circle wipe.

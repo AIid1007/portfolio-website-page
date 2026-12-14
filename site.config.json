@@ -1,19 +1,20 @@
 {
-  "_readme": "Everything in [square brackets] is a placeholder for R to replace. Edit on GitHub; the site rebuilds itself.",
-  "name": "[Your Name]",
-  "heroName": "R",
+  "_readme": "Everything in [square brackets] is a placeholder for Ramki to replace. Edit on GitHub; the site rebuilds itself.",
+  "name": "Ramki",
+  "heroName": "Ramki",
   "handle": "#colorsoframki",
-  "instagram": "https://www.instagram.com/[your-handle]/",
+  "wordmark": "colorsoframki",
+  "instagram": "https://www.instagram.com/byramki/",
   "email": "[your@email]",
-  "city": "[City]",
-  "region": "[Region, Country]",
+  "city": "Chennai",
+  "region": "Tamil Nadu, India",
   "travel": "[Available to travel: yes / no]",
   "siteUrl": "",
   "basePath": "",
   "repo": "AIid1007/portfolio-website-page",
   "branch": "main",
   "ogImage": "sunset-watch",
-  "description": "[Your Name] is a street, people and product photographer based in [City]. Stories hiding in simple moments. #colorsoframki",
+  "description": "Ramki is a creative photographer based in Chennai, photographing people, couples, families and models. Stories hiding in simple moments. #colorsoframki",
   "rotatingLines": [
     "a photographer.",
     "[a collector of weird facts].",
@@ -21,13 +22,8 @@
     "[your line 4].",
     "[your line 5]."
   ],
-  "bio": "[60 to 100 word bio: who you are, what you photograph (street, people, things), the city or region you work in, and how you see a moment as a story.]",
+  "bio": "I’m Ramki, a creative photographer based in Chennai. I photograph people, couples, families and models who would like their moments to be captured. To me, photography is the ability to see your existence in sequences, as much as possible, and to tell what you existed for and what that moment was. That, for me, is photography. If you want photos that feel like you and not just a template, hit me up or send me a message.",
   "portrait": "",
-  "tamil": {
-    "word": "கணம்",
-    "translit": "kaṇam, a moment.",
-    "line": "Simple on the surface, a story underneath."
-  },
   "services": [
     {
       "name": "Street and people portraits",

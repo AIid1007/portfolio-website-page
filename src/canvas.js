@@ -26,7 +26,7 @@
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'tile';
-    el.setAttribute('aria-label', `${p.title}. ${p.alt}`);
+    el.setAttribute('aria-label', p.title ? `${p.title}. ${p.alt}` : p.alt);
     el.innerHTML = '<span class="frame"><canvas aria-hidden="true"></canvas></span><span class="meta"><span class="cap"></span><span class="num"></span></span>';
     el.querySelector('.frame').style.background = p.tone;
     el.querySelector('.cap').textContent = p.title;
@@ -267,8 +267,10 @@
     history.replaceState(null, '', v === 'index' ? '#index' : location.pathname + location.search);
     if (v === 'index') scrollTo(0, 0); else requestAnimationFrame(() => apply());
   }
-  viewBtns.forEach((b) => b.addEventListener('click', () => showView(b.dataset.viewBtn)));
-  viewLink?.addEventListener('click', (e) => { e.preventDefault(); showView(body.dataset.view === 'index' ? 'canvas' : 'index'); });
+  // window.inkSwap comes from transition.js (the ink wipe); without it, switch straight away
+  const swap = (e, v) => { if (body.dataset.view === v) return; (window.inkSwap || ((x, y, f) => f()))(e.clientX, e.clientY, () => showView(v)); };
+  viewBtns.forEach((b) => b.addEventListener('click', (e) => swap(e, b.dataset.viewBtn)));
+  viewLink?.addEventListener('click', (e) => { e.preventDefault(); swap(e, body.dataset.view === 'index' ? 'canvas' : 'index'); });
   document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); showView('index'); document.getElementById('index-title').setAttribute('tabindex', '-1'); document.getElementById('index-title').focus(); });
 
   figures.forEach((f) => f.querySelector('.ix-hit').addEventListener('click', () => openViewer(f.dataset.id)));

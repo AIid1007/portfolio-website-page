@@ -10,6 +10,7 @@
 
 import sharp from 'sharp';
 import exifReader from 'exif-reader';
+import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,11 +47,12 @@ for (const [i, e] of entries.entries()) {
     continue;
   }
   if (e.type !== 'photo') { errors.push(`${where}: "type" must be "photo" or "fact"`); continue; }
-  for (const k of ['file', 'title', 'theme', 'alt']) if (!e[k]?.trim()) errors.push(`${where}: missing "${k}"`);
+  // Only the file is required; title, theme, alt, story and date are optional.
+  if (!e.file?.trim()) errors.push(`${where}: missing "file"`);
   if (e.theme && !config.themes.includes(e.theme)) errors.push(`${where}: theme "${e.theme}" is not one of ${config.themes.join(', ')}`);
   if (seen.has(e.file)) errors.push(`${where}: "${e.file}" is listed twice`);
   seen.add(e.file);
-  photos.push({ ...e, id: e.file });
+  photos.push({ ...e, id: e.file, title: (e.title || '').trim(), theme: e.theme || '', alt: (e.alt || '').trim() || `Photograph by ${config.name}${e.theme ? `, ${e.theme.toLowerCase()}` : ''}` });
 }
 
 async function inspect(rel, maxEdge) {
@@ -114,7 +116,7 @@ const person = {
   jobTitle: 'Photographer',
   sameAs: [config.instagram].filter((s) => s && !s.includes('[')),
   areaServed: config.region,
-  knowsAbout: ['Street photography', 'Portrait photography', 'Product photography', 'Real estate photography'],
+  knowsAbout: ['Portrait photography', 'Couple photography', 'Family photography', 'Model photography', 'Street photography'],
 };
 
 function head({ title, description, path: p, extraLd = [] }) {
@@ -141,14 +143,15 @@ ${ogPhoto ? `<meta property="og:image" content="${abs(img('view', ogPhoto, 'jpg'
 <link rel="icon" href="${url('/assets/favicon.svg')}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@400;500;600&family=Noto+Serif+Tamil:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="${url('/assets/styles.css')}">
-<script>document.documentElement.className='js'</script>
+<script>(function(d){d.className='js';try{if(sessionStorage.getItem('ink-from')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('ink-in');setTimeout(function(){d.classList.remove('ink-in')},2500)}}catch(e){}})(document.documentElement)</script>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>`;
 }
 
-const logo = `<a class="logo" href="${url('/')}">${KOLAM}<span>${esc(config.handle)}</span></a>`;
+const wordmark = config.wordmark || config.handle.replace(/^#/, '');
+const logo = `<a class="logo" href="${url('/')}">${KOLAM}<span>${esc(wordmark)}</span></a>`;
 const copyright = `© ${esc(config.name)} · <a href="${esc(config.instagram)}" rel="me noopener" target="_blank">instagram</a>`;
 
 // ---------- home ----------
@@ -156,7 +159,7 @@ const imageLd = photos.map((p) => ({
   '@type': 'ImageObject',
   contentUrl: abs(img('view', p, 'jpg')),
   thumbnailUrl: abs(img('tile', p, 'jpg')),
-  name: p.title,
+  name: p.title || `${config.name}, photograph ${pad(photos.indexOf(p) + 1)}`,
   caption: p.story || p.alt,
   description: p.alt,
   creator: { '@id': person['@id'] },
@@ -174,7 +177,7 @@ const indexItems = photos.map((p, i) => `
             <source type="image/webp" srcset="${img('tile', p, 'webp')}">
             <img src="${img('tile', p, 'jpg')}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" draggable="false">
           </picture>
-          <button class="ix-hit" type="button" aria-label="Open ${esc(p.title)}"></button>
+          <button class="ix-hit" type="button" aria-label="Open ${esc(p.title || `photograph ${pad(i + 1)}`)}"></button>
         </div>
         <figcaption><span class="cap">${esc(p.title)}</span><span class="num">${pad(i + 1)}</span>${p.story ? `<span class="sr">${esc(p.story)}</span>` : ''}</figcaption>
       </figure>`).join('');
@@ -188,7 +191,7 @@ const clientData = {
   facts,
 };
 
-const homeTitle = `${config.name} | Street, people and product photographer, ${config.city}`;
+const homeTitle = `${config.name} | Photographer in ${config.city}: people, couples, families`;
 const home = `${head({ title: homeTitle, description: config.description, path: '/', extraLd: imageLd })}
 <body class="home" data-view="canvas">
 <a class="skip" href="#index">Skip to the photo index</a>
@@ -205,7 +208,7 @@ const home = `${head({ title: homeTitle, description: config.description, path: 
   </nav>
 </header>
 
-<h1 class="sr">${esc(config.name)}: street, people and things photography from ${esc(config.city)} · ${esc(config.handle)}</h1>
+<h1 class="sr">${esc(config.name)}: people, couples, families and street photography from ${esc(config.city)} · ${esc(config.handle)}</h1>
 
 <main>
   <section class="canvas-view" id="walk" aria-label="Photo canvas. Drag to explore; use the arrow keys to move and plus or minus to zoom.">
@@ -263,6 +266,7 @@ const home = `${head({ title: homeTitle, description: config.description, path: 
 <script type="application/json" id="site-data">${JSON.stringify(clientData).replace(/</g, '\\u003c')}</script>
 <script src="${url('/assets/protect.js')}" defer></script>
 <script src="${url('/assets/canvas.js')}" defer></script>
+<script src="${url('/assets/transition.js')}" type="module"></script>
 </body>
 </html>
 `;
@@ -278,7 +282,7 @@ const portrait = config.portrait
   : '<span>[Portrait]</span>';
 
 const aboutTitle = `About ${config.name} | Hire a photographer in ${config.city}`;
-const aboutDesc = `${config.name} photographs street scenes, people, things and still life in ${config.city}. Portraits, product and real-estate shoots, pricing on request. ${config.handle}`;
+const aboutDesc = `${config.name} is a creative photographer in ${config.city}, photographing people, couples, families and models. Shoots on request. ${config.handle}`;
 const about = `${head({ title: aboutTitle, description: aboutDesc, path: '/about/', extraLd: [{ '@type': 'ProfilePage', mainEntity: { '@id': person['@id'] }, url: abs(url('/about/')) }] })}
 <body class="about">
 <header class="bar top">
@@ -296,11 +300,6 @@ const about = `${head({ title: aboutTitle, description: aboutDesc, path: '/about
     </h1>
     <div class="a-under">
       <div class="portrait">${portrait}</div>
-      <div class="tamil">
-        <p class="ta" lang="ta">${esc(config.tamil.word)}</p>
-        <p class="tr">${esc(config.tamil.translit)}</p>
-        <p class="tl">${esc(config.tamil.line)}</p>
-      </div>
     </div>
   </section>
 
@@ -335,6 +334,7 @@ const about = `${head({ title: aboutTitle, description: aboutDesc, path: '/about
 <script type="application/json" id="about-data">${JSON.stringify({ lines }).replace(/</g, '\\u003c')}</script>
 <script src="${url('/assets/protect.js')}" defer></script>
 <script src="${url('/assets/about.js')}" defer></script>
+<script src="${url('/assets/transition.js')}" type="module"></script>
 </body>
 </html>
 `;
@@ -347,6 +347,7 @@ const notFound = `${head({ title: `Lost the light | ${config.handle}`, descripti
   <p class="big">This moment<br><em>wandered out of frame.</em></p>
   <p><a class="accent-link" href="${url('/')}">back to the walk</a></p>
 </main>
+<script src="${url('/assets/transition.js')}" type="module"></script>
 </body>
 </html>
 `;
@@ -447,6 +448,8 @@ write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 </urlset>
 `);
 fs.cpSync(path.join(ROOT, 'src'), path.join(DIST, 'assets'), { recursive: true });
+// three.js page transition: bundled (tree-shaken, minified) from client/transition.js
+await esbuild.build({ entryPoints: [path.join(ROOT, 'client/transition.js')], bundle: true, minify: true, format: 'esm', target: 'es2020', outfile: path.join(DIST, 'assets/transition.js'), legalComments: 'none', logLevel: 'warning' });
 for (const dir of ['tile', 'view']) {
   fs.mkdirSync(path.join(DIST, 'images', dir), { recursive: true });
   for (const p of photos) for (const ext of ['webp', 'jpg']) {

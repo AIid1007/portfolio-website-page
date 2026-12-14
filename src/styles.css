@@ -7,7 +7,6 @@
   --accent: #003153;
   --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --tamil: 'Noto Serif Tamil', var(--serif);
   --radius: 10px;
   --shadow: 0 12px 32px rgba(23, 22, 20, 0.12);
   --gutter: 32px;
@@ -146,10 +145,6 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .a-under { display: flex; align-items: flex-end; gap: 28px; margin-top: 72px; }
 .portrait { width: 260px; aspect-ratio: 26/33; border-radius: var(--radius); background: #bab2a6; display: grid; place-items: center; overflow: hidden; flex: none; font-size: 13px; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
-.tamil p { margin: 0; }
-.ta { font: 500 30px/1.3 var(--tamil); }
-.tr { font: italic 20px/1.4 var(--serif); margin-top: 4px !important; }
-.tl { font-size: 12.5px; color: var(--muted); max-width: 22ch; margin-top: 6px !important; }
 
 .a-right { padding-top: 12px; max-width: 560px; }
 .a-name { margin: 0; font: 500 36px/1.1 var(--serif); }
@@ -232,9 +227,6 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   .rot { min-height: 1.1em; }
   .a-under { margin-top: 40px; gap: 16px; }
   .portrait { width: 150px; }
-  .ta { font-size: 24px; }
-  .tr { font-size: 17px; }
-  .tl { display: none; }
   .enquiry .row2 { grid-template-columns: 1fr; gap: 0; }
   .form-foot { flex-direction: column-reverse; align-items: stretch; gap: 40px; }
   .send { width: 100%; padding: 16px; font-size: 15px; }
@@ -244,3 +236,9 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* ---------- page transition (client/transition.js) ---------- */
+.ink-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 300; pointer-events: none; display: none; }
+.ink-canvas.on { display: block; }
+.ink-css { position: fixed; inset: 0; z-index: 300; background: var(--accent); pointer-events: none; display: none; }
+.ink-in body::after { content: ""; position: fixed; inset: 0; z-index: 299; background: var(--accent); }

@@ -210,7 +210,7 @@
   async function addFiles(files) {
     for (const f of files) {
       if (!f.type.startsWith('image/')) continue;
-      const item = { file: uniqueSlug(slugify(f.name.replace(/\.[^.]+$/, ''))), title: '', theme: cfg.themes[0], alt: '', story: '', date: '', busy: true, name: f.name };
+      const item = { file: uniqueSlug(slugify(f.name.replace(/\.[^.]+$/, ''))), title: '', theme: '', alt: '', story: '', date: '', busy: true, name: f.name };
       pending.push(item);
       renderNew();
       try { item.img = await prepare(f); } catch (e) { item.error = e.message || 'Could not read this image.'; }
@@ -224,14 +224,14 @@
   ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('over')));
   drop.addEventListener('drop', (e) => { e.preventDefault(); addFiles([...e.dataTransfer.files]); });
 
-  const themeOptions = (sel) => cfg.themes.map((t) => `<option${t === sel ? ' selected' : ''}>${t}</option>`).join('');
+  const themeOptions = (sel) => `<option value=""${sel ? '' : ' selected'}>none</option>` + cfg.themes.map((t) => `<option${t === sel ? ' selected' : ''}>${t}</option>`).join('');
   const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function photoFields(e) {
     return `
-      <label><span class="label">Title · place, time</span><input data-k="title" value="${esc(e.title)}" placeholder="Mylapore, 6:12 am"></label>
-      <label><span class="label">Theme</span><span class="select"><select data-k="theme">${themeOptions(e.theme)}</select></span></label>
-      <label class="wide"><span class="label">Alt text · what is in the frame, for search and screen readers</span><textarea data-k="alt" rows="2" placeholder="A fisherman on the rocks swinging a cast net as a wave breaks">${esc(e.alt)}</textarea></label>
+      <label><span class="label">Title · optional</span><input data-k="title" value="${esc(e.title)}" placeholder="Mylapore, 6:12 am"></label>
+      <label><span class="label">Theme · optional</span><span class="select"><select data-k="theme">${themeOptions(e.theme)}</select></span></label>
+      <label class="wide"><span class="label">Alt text · optional, describes the frame for search and screen readers</span><textarea data-k="alt" rows="2" placeholder="A fisherman on the rocks swinging a cast net as a wave breaks">${esc(e.alt)}</textarea></label>
       <label class="wide"><span class="label">Story line · optional</span><input data-k="story" value="${esc(e.story)}" placeholder="One sentence about the moment"></label>
       <label><span class="label">Date · optional</span><input data-k="date" type="date" value="${esc(e.date)}"></label>`;
   }
@@ -321,16 +321,11 @@
     pending.forEach((p, i) => {
       if (p.busy) out.push(`${p.name} is still being prepared`);
       if (p.error) out.push(`${p.name}: ${p.error}`);
-      if (!p.title.trim()) { out.push(`${p.name}: add a title`); bad('[data-k=title]', i, newWrap); }
-      if (!p.alt.trim()) { out.push(`${p.name}: add alt text`); bad('[data-k=alt]', i, newWrap); }
     });
     entries.forEach((e, i) => {
       if (e.type === 'fact') {
         if (!e.text?.trim()) { out.push('A fact has no text'); bad('[data-k=text]', i, list); }
         if (!e.draft && !/^https?:\/\//.test(e.source || '')) { out.push('A fact needs a source link (or tick draft)'); bad('[data-k=source]', i, list); }
-      } else {
-        if (!e.title?.trim()) { out.push(`${e.file}: add a title`); bad('[data-k=title]', i, list); }
-        if (!e.alt?.trim()) { out.push(`${e.file}: add alt text`); bad('[data-k=alt]', i, list); }
       }
     });
     return out;
@@ -353,7 +348,7 @@
       if (e.draft) f.draft = true;
       return f;
     }
-    return { type: 'photo', file: e.file, title: e.title.trim(), theme: e.theme, alt: e.alt.trim(), story: (e.story || '').trim(), date: e.date || '' };
+    return { type: 'photo', file: e.file, title: (e.title || '').trim(), theme: e.theme || '', alt: (e.alt || '').trim(), story: (e.story || '').trim(), date: e.date || '' };
   };
 
   publishBtn.addEventListener('click', async () => {
